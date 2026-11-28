@@ -5022,6 +5022,23 @@ def CheckBraces(filename, clean_lines, linenum, error):
             and endlinenum < (len(clean_lines.elided) - 1)
             and re.match(r"\s*{", clean_lines.elided[endlinenum + 1])
         ):
+            # A body that starts with a nested if, for, while or switch has a header of its
+            # own, and the semicolons in that header don't end the body.
+            while endlinenum < len(clean_lines.elided):
+                rest = clean_lines.elided[endlinenum][endpos:]
+                if not rest.strip():
+                    endlinenum += 1
+                    endpos = 0
+                    continue
+                nested = re.match(r"\s*(?:if(?:\s+constexpr)?|for|while|switch)\s*\(", rest)
+                if not nested:
+                    break
+                (_, nested_linenum, nested_pos) = CloseExpression(
+                    clean_lines, endlinenum, endpos + nested.end() - 1
+                )
+                if nested_pos < 0:
+                    break
+                endlinenum, endpos = nested_linenum, nested_pos
             while (
                 endlinenum < len(clean_lines.elided)
                 and ";" not in clean_lines.elided[endlinenum][endpos:]

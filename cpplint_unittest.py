@@ -4798,6 +4798,52 @@ func2();""",
         #endif""",
             "",
         )
+        # The semicolons in a nested for or if header don't end the body.
+        self.TestMultiLineLint(
+            """
+        if (foo)
+          for (int i = 0; i < 10; ++i)
+            bar(i);""",
+            "",
+        )
+        self.TestMultiLineLint(
+            """
+        if (foo)
+          bar;
+        else
+          for (int i = 0; i < 10; ++i)
+            baz(i);""",
+            "",
+        )
+        self.TestMultiLineLint(
+            """
+        if (foo)
+          for (int i = 0; i < 10; ++i)
+            if (bar(i))
+              baz(i);""",
+            "",
+        )
+        self.TestMultiLineLint(
+            """
+        if (foo)
+          if (int bar = baz(); bar > 0)
+            qux(bar);""",
+            "",
+        )
+        self.TestMultiLineLint(
+            """
+        if (foo)
+          for (int i = 0; i < 10; ++i)
+            bar(i);
+            baz(i);""",
+            "If/else bodies with multiple statements require braces  [readability/braces] [4]",
+        )
+        self.TestMultiLineLint(
+            """
+        if (foo)
+          for (int i = 0; i < 10; ++i) bar(i); baz(i);""",
+            "If/else bodies with multiple statements require braces  [readability/braces] [4]",
+        )
 
     @pytest.mark.parametrize("keyword", ["else if", "if", "while", "for", "switch"])
     def testControlClauseWithParensNewline(self, keyword):
